@@ -370,7 +370,10 @@ element("previous").addEventListener("click", () => loadPage(state.page - 1, tru
 element("next").addEventListener("click", () => loadPage(state.page + 1, true));
 element("pagination").addEventListener("submit", (event) => {
   event.preventDefault();
-  loadPage(element("page").valueAsNumber, true);
+  const input = element("page");
+  if (!state.loading && input.checkValidity() && input.valueAsNumber !== state.page) {
+    loadPage(input.valueAsNumber, true);
+  }
 });
 element("page").addEventListener("change", () => {
   if (element("page").checkValidity() && element("page").valueAsNumber !== state.page) {
