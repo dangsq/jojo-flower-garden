@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf7">
+  <title>花园广场 · 捏捏花园</title>
+  <link rel="stylesheet" href="./static/style.css">
+  <script type="module" src="./static/app.js"></script>
+</head>
+<body>
+  <svg class="plaza-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M11.8 21v-5.5C11.8 8 16.4 4 22 4c0 6.1-3.2 10.2-9.8 10.5M11.8 17.7C5.5 17.7 2 14.2 2 8.5c4.2 0 7.2 1.8 9.1 5.3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.3 4.9a5.1 5.1 0 0 0-7.3.1l-1 1-1-1a5.1 5.1 0 0 0-7.3-.1c-2 2.1-1.9 5.5.3 7.7l8 7.7 8-7.7c2.2-2.2 2.3-5.6.3-7.7Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l3-6 5 12 3-6h5"/></symbol>
+  </svg>
+  <template id="heartIcon"><svg class="plaza-icon heart" aria-hidden="true"><use href="#i-heart"/></svg></template>
+  <main class="phone plaza">
+    <header>
+      <nav class="banner-nav" aria-label="花园导航">
+        <a class="back" href="./" aria-label="返回花园首页"><svg class="plaza-icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1>花园广场</h1>
+        <a class="to-studio" href="./static/clay3d.html"><svg class="plaza-icon" aria-hidden="true"><use href="#i-sprout"/></svg>去捏花</a>
+      </nav>
+      <div class="plaza-banner">
+        <img class="banner-art" src="./static/art/clay-meadow.jpg" fetchpriority="high" alt="">
+      </div>
+    </header>
+    <section id="gallery" aria-label="广场作品">
+      <div class="gallery-bar">
+        <p id="results" role="status">正在加载作品…</p>
+        <small id="browseOnly" hidden>示例作品 · 仅供浏览</small>
+        <details class="activity">
+          <summary><svg class="plaza-icon" aria-hidden="true"><use href="#i-pulse"/></svg>投票动态</summary>
+          <div class="activity-sheet">
+            <p id="connection" role="status">正在连接</p>
+            <ul id="feed"><li>等待新的投票</li></ul>
+            <div class="activity-actions">
+              <button id="reload" type="button">刷新本页</button>
+              <button id="identity" type="button">切换投票身份</button>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="gallery-skeleton" id="galleryLoading" aria-hidden="true"><i></i><i></i></div>
+      <div class="gallery-state" id="galleryState" hidden>
+        <p id="stateMessage" role="status"></p>
+        <button id="retry" type="button" hidden>重新加载</button>
+      </div>
+      <div id="works" class="works" aria-busy="true"></div>
+      <form id="pagination" class="pagination" hidden>
+        <button id="previous" type="button">上一页</button>
+        <label><input id="page" aria-label="前往页码" type="number" inputmode="numeric" min="1" required> / <span id="pages"></span> 页</label>
+        <button id="next" type="button">下一页</button>
+      </form>
+    </section>
+  </main>
+  <dialog id="detail" class="flower-dialog" aria-labelledby="workName" aria-describedby="workMeta">
+    <div class="detail-figure">
+      <button id="closeDetail" class="close" type="button" aria-label="关闭作品详情" autofocus><svg class="plaza-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <canvas id="detailArt" width="800" height="710" aria-hidden="true"></canvas>
+    </div>
+    <div class="detail-copy">
+      <div class="detail-title">
+        <div><h2 id="workName"></h2><p id="workMeta"></p></div>
+        <span id="workVotes"></span>
+      </div>
+      <button id="vote" type="button"><svg class="plaza-icon heart" aria-hidden="true"><use href="#i-heart"/></svg><span id="voteLabel">投一票</span></button>
+      <p id="voteMessage" role="status"></p>
+    </div>
+  </dialog>
+  <div id="notice" class="notice" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/_site/
+/.pages-build-*/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Older load tests, measurements and design previews.
+/bench_*.py
+/bench_*.js
+/*_results.txt
+/node_*.txt
+/sse_clean*.txt
+/REPORT.md
+/CLAY3D.md
+/*screenshot.png
+/server_node.js
+/static/claygarden*
+/static/clayworld*
+/static/clay3d.css
+/static/art/paper-grain.png

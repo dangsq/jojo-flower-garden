@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf4">
+  <title>捏自己的花 · 捏捏花园</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body data-mode="draw" data-shape="free" data-empty="true">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8.2 5.5-5 5 5 4.6M3.8 10.5h10.8a5.2 5.2 0 0 1 0 10.4h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15.8 5.5 5 5-5 4.6m4.4-4.6H9.4a5.2 5.2 0 0 0 0 10.4h2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9.4 12.3V5.6a1.7 1.7 0 0 1 3.4 0v5.8-2.7a1.6 1.6 0 0 1 3.2 0v2.8-1.6a1.6 1.6 0 0 1 3.2 0v3.1-1.2a1.5 1.5 0 0 1 3 0v2.4c0 4.2-2.2 7-6 7h-1.6c-2.7 0-4.2-1.5-5.7-3.4l-3.5-4.4a1.7 1.7 0 0 1 2.5-2.2l1.5 1.3Z"/></symbol>
+    <symbol id="i-color" viewBox="0 0 24 24"><path d="M12 2.8c-1.6 3.5-7 8.5-7 12.4a7 7 0 0 0 14 0c0-3.9-5.4-8.9-7-12.4Z"/><path d="M8.3 15.1a3.7 3.7 0 0 0 3.7 3.7"/></symbol>
+    <symbol id="i-cord" viewBox="0 0 24 24"><path d="M3 17.3c.7 1.5 2.1 2.2 3.6 1.9 2.5-.5 3.6-4.3 4.5-7.5 1.1-4 2.8-6.7 5.3-6.7 1.7 0 2.8 1.3 2.8 2.9 0 3.3-3.4 5.8-6.6 6.1-1.8.2-3.6-.3-4.7-1.6"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-blank" viewBox="0 0 48 48"><ellipse cx="24" cy="31" rx="17" ry="5.2"/><path d="M7 31v2c0 3 7.6 5.3 17 5.3s17-2.3 17-5.3v-2M24 10v12m-6-6h12"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="14.9" cy="9" r="1.2"/><path d="m5.5 16.5 4.2-4.4 3 3 2.3-2.1 3.5 3.5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4.5 16v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3.5h10V8m-10 9H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7zM16.5 11h.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+
+  <main class="workbench">
+    <header class="studio-header">
+      <a class="back-button" href="../" aria-label="回到花园首页"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></a>
+      <h1>捏花工作台</h1>
+      <button class="make-card" id="save" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-card"/></svg><span>预览花卡</span></button>
+    </header>
+
+    <section class="work-surface" aria-label="捏花工作台">
+      <div class="stage" id="stage" aria-label="立体彩泥工作区"></div>
+      <div class="empty-prompt" id="emptyPrompt">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>
+        <h2>放下第一块泥</h2>
+        <p>轻点放泥团，拖动搓泥条</p>
+      </div>
+      <div class="surface-actions">
+        <div class="history" role="group" aria-label="编辑记录">
+          <button class="icon-button" id="undo" type="button" aria-label="撤销" title="撤销" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><span>撤销</span></button>
+          <button class="icon-button" id="redo" type="button" aria-label="重做" title="重做" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg></button>
+        </div>
+        <button id="openStarts" class="start-button" type="button" popovertarget="startChooser" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-start"/></svg>换个起点
+        </button>
+      </div>
+    </section>
+
+    <section class="tool-tray" aria-label="编辑工具">
+      <div class="tray-heading">
+        <h2 id="contextTitle">薄荷绿</h2>
+        <p class="stage-tip" id="stageTip" role="status">双指转动视角</p>
+      </div>
+      <div class="color-panel choices" data-panel="color">
+        <div class="palette" role="group" aria-labelledby="contextTitle">
+          <button class="swatch active" type="button" data-color="#98e5bc" style="--c:#98e5bc" aria-label="薄荷绿" aria-pressed="true"></button>
+          <button class="swatch" type="button" data-color="#86bfe5" style="--c:#86bfe5" aria-label="冰蓝" aria-pressed="false"></button>
+          <button class="swatch" type="button" data-color="#f780c2" style="--c:#f780c2" aria-label="莓果粉" aria-pressed="false"></button>
+          <button class="swatch" type="button" data-color="#9b76ed" style="--c:#9b76ed" aria-label="葡萄紫" aria-pressed="false"></button>
+          <button class="swatch" type="button" data-color="#ffd96b" style="--c:#ffd96b" aria-label="柠檬黄" aria-pressed="false"></button>
+          <button class="swatch" type="button" data-color="#ffaa60" style="--c:#ffaa60" aria-label="杏子橙" aria-pressed="false"></button>
+          <button class="swatch" type="button" data-color="#fff0d8" style="--c:#fff0d8" aria-label="云朵白" aria-pressed="false"></button>
+          <button class="swatch" type="button" data-color="#ff827c" style="--c:#ff827c" aria-label="珊瑚红" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="size-panel" data-panel="size" role="group" aria-labelledby="sizeTitle">
+        <h3 id="sizeTitle">彩泥粗细</h3>
+        <div class="size-options">
+          <button class="size-option" type="button" data-size="small" aria-pressed="false"><i aria-hidden="true"></i>细</button>
+          <button class="size-option active" type="button" data-size="medium" aria-pressed="true"><i aria-hidden="true"></i>中</button>
+          <button class="size-option" type="button" data-size="large" aria-pressed="false"><i aria-hidden="true"></i>粗</button>
+        </div>
+      </div>
+      <div class="modes" role="group" aria-label="选择工具">
+        <button class="tool active" type="button" data-mode="draw" aria-pressed="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cord"/></svg>添泥</button>
+        <button class="tool" type="button" data-mode="sculpt" aria-pressed="false" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>捏形</button>
+        <button class="tool" type="button" data-mode="paint" aria-pressed="false" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-color"/></svg>上色</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="startChooser" class="start-chooser" popover="auto" role="dialog" aria-labelledby="startTitle">
+    <header>
+      <h2 id="startTitle">选择起点</h2>
+      <button class="icon-button" type="button" popovertarget="startChooser" popovertargetaction="hide" aria-label="关闭起点选择"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </header>
+      <div class="shape-panel choices" role="group" aria-label="起点">
+        <button class="shape active" type="button" data-shape="free" aria-pressed="true">
+          <span class="sample-wrap"><svg class="icon blank-icon" aria-hidden="true" focusable="false"><use href="#i-blank"/></svg></span><span>空白台</span>
+        </button>
+        <button class="shape" type="button" data-shape="calla" aria-pressed="false">
+          <span class="sample-wrap"><canvas class="shape-sample" width="128" height="100" aria-hidden="true"></canvas></span><span>卷瓣花</span>
+        </button>
+        <button class="shape" type="button" data-shape="knot" aria-pressed="false">
+          <span class="sample-wrap"><canvas class="shape-sample" width="128" height="100" aria-hidden="true"></canvas></span><span>彩环花</span>
+        </button>
+        <button class="shape" type="button" data-shape="puff" aria-pressed="false">
+          <span class="sample-wrap"><canvas class="shape-sample" width="128" height="100" aria-hidden="true"></canvas></span><span>泡泡花</span>
+        </button>
+      </div>
+    <p class="start-note">换起点会替换当前作品，可撤销。</p>
+  </section>
+
+  <dialog class="card-dialog" id="modal" aria-labelledby="cardTitle" aria-describedby="cardSpec">
+    <div class="card-heading">
+      <div><h2 id="cardTitle">我的花卡</h2><p id="cardSpec">10 × 15 厘米明信片 · 1200 × 1800 像素</p></div>
+      <button class="icon-button" id="close" type="button" aria-label="继续捏花" title="继续捏花" autofocus><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="card-content">
+      <div class="card-proof"><img id="preview" width="1200" height="1800" alt="我捏的花，印在一张明信片上"></div>
+      <label class="card-field" for="cardName">
+        <span>花名</span>
+        <input type="text" id="cardName" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="我的泥花">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4.4 12.3 8.4-8.4a1.6 1.6 0 0 1 2.3 0l1 1a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-4.4 1.1 1.1-4.4Zm6.7-6.7 3.3 3.3"/></svg>
+      </label>
+    </div>
+    <div class="card-footer">
+      <p class="card-note" id="downloadStatus" role="status"></p>
+      <div class="card-actions">
+        <a id="download" class="save-png" download="我的泥花作品卡.png"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-save"/></svg>保存图片</a>
+        <button id="print" class="print-card" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print"/></svg>打印花卡</button>
+      </div>
+    </div>
+  </dialog>
+  <img id="printSheet" alt="">
+  <script type="module" src="./clay3d.js"></script>
+</body>
+</html>
