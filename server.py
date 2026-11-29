@@ -28,6 +28,7 @@ HOME_ART = {
     "art/home/pinwheel.webp": "image/webp",
     "art/home/pinwheel-far.webp": "image/webp",
     "art/home/wheel-hubs.webp": "image/webp",
+    "art/home/folded-pinwheel.webp": "image/webp",
     "art/home/water-mask.png": "image/png",
 }
 STATIC_ROUTES = {
