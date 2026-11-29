@@ -34,7 +34,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
    share its coordinates but stay outside the animation transforms. */
 .garden-home { background: #e4e7f1; }
 .cover {
-  --motion-state: paused;
   --scene-width: clamp(100cqw, 49cqh, 104cqw);
   --sky-extension: max(0px, calc(100cqh - var(--scene-width) * 1750 / 899));
   position: relative; isolation: isolate; overflow: hidden; container-type: size;
@@ -42,7 +41,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   height: 100vh; height: 100svh; min-height: 510px;
   background: linear-gradient(#b8cbf5, #a6dded 63%, #efc8c2);
 }
-.cover[data-playing="true"] { --motion-state: running; }
 @media (max-width: 460px) and (orientation: portrait) {
   .cover { width: 100%; }
 }
@@ -58,42 +56,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 /* Continue the sky above a tall screen so the cat and duck both fit. */
 .garden-scene::before {
   content: ""; position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: calc(var(--sky-extension) + 1px);
-  background: url("./art/home/riverbank.webp") left top / 100% 2200% no-repeat;
+  background: url("./art/home/riverbank.webp?v=2") left top / 100% 2200% no-repeat;
   transform: scaleY(-1); pointer-events: none;
 }
-.scene-art, .riverbank, .entrances, .water-light { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-art, .riverbank, .entrances { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene-art { pointer-events: none; user-select: none; overflow: hidden; }
 .scene-art img { display: block; }
 .scene-part { position: absolute; height: auto; }
-.pinwheel { left: 1.11235%; top: 14.22857%; width: 19.68854%; transform-origin: 46.32768% 37.67123%; }
-.duck { left: 62.06897%; top: 54.22857%; width: 35.92881%; transform-origin: 54% 87%; }
+.pinwheel { left: 1.11235%; top: 14.22857%; width: 19.68854%; transform-origin: 51.12994% 37.67123%; }
+.far-wheel { left: 12.12458%; top: 18.85714%; width: 13.45940%; transform-origin: 62.80992% 45.73643%; }
+.wheel-hubs { left: 7.56396%; top: 16.45714%; width: 14.34928%; }
 .calla { left: 0; top: 67.71429%; width: 36.92992%; transform-origin: 5% 100%; }
-/* Move the photographed reflections only on open water. */
-.water-light {
-  background: url("./art/home/riverbank.webp") center / 100% 100% no-repeat;
-  mask-image: radial-gradient(ellipse 18% 5.5% at 68% 81%, #000 14%, transparent 100%),
-    radial-gradient(ellipse 9% 1.9% at 43% 44.2%, #000 14%, transparent 100%);
-  opacity: .72;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .pinwheel { animation: garden-turn 17s linear infinite; }
-  .duck { animation: garden-float 5s ease-in-out infinite; }
+  .pinwheel { animation: garden-turn 9.4s linear infinite; }
+  .far-wheel { animation-duration: 12s; }
   .calla { animation: garden-sway 6.5s ease-in-out infinite; }
-  .water-light { animation: garden-ripple 3.7s ease-in-out infinite; }
-  .cover .moving-layer { animation-play-state: var(--motion-state); }
-  @keyframes garden-turn { to { transform: rotate(1turn); } }
-  @keyframes garden-float {
-    0%, 100% { transform: translate(0,0) rotate(0); }
-    37% { transform: translate(1px,-2.1px) rotate(-.85deg); }
-    74% { transform: translate(-.7px,.4px) rotate(.55deg); }
+  /* Rotate in the tilted plane perpendicular to the yellow axle. */
+  @keyframes garden-turn {
+    from { transform: rotate(-14deg) scaleX(.8) rotate(0turn) scaleX(1.25) rotate(14deg); }
+    to { transform: rotate(-14deg) scaleX(.8) rotate(1turn) scaleX(1.25) rotate(14deg); }
   }
   @keyframes garden-sway {
     0%, 100% { transform: rotate(0); }
     49% { transform: rotate(-.83deg); }
-  }
-  @keyframes garden-ripple {
-    0%, 100% { transform: translate(0,0); }
-    50% { transform: translate(2.5px,.8px); }
   }
 }
 .entrances { pointer-events: none; }
@@ -128,15 +113,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .secondary::before { width: 7px; height: 7px; right: 20px; border-top: 1px solid #ad9880; border-left: 1px solid #ad9880; }
 .secondary .entrance-arrow::after { width: 6px; height: 6px; }
-.cover a:focus-visible, .motion-toggle:focus-visible { outline: 3px solid white; outline-offset: 2px; box-shadow: 0 0 0 6px #42345f; }
+.cover a:focus-visible { outline: 3px solid white; outline-offset: 2px; box-shadow: 0 0 0 6px #42345f; }
 .entrance:active { filter: brightness(.92); }
-.motion-toggle {
-  position: absolute; top: max(calc(var(--sky-extension) + var(--scene-width) * .137 - 22px), env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: #392d56; background: transparent; border-radius: 50%;
-}
-.motion-toggle span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff9efcf; }
-.motion-toggle span::before { content: ""; width: 8px; height: 10px; border-inline: 2px solid; }
-.motion-toggle[data-paused="true"] span::before { width: 0; height: 0; border: 5px solid transparent; border-right: 0; border-left: 8px solid; transform: translateX(1px); }
 .back:active, .to-studio:active, .quick-vote:active, #vote:active { transform: scale(.98); }
 
 .plaza-symbols { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }

@@ -1,0 +1,19 @@
+.stream-surface {
+  position: absolute;
+  left: 0;
+  top: 38.857143%;
+  width: 100%;
+  height: 61.142857%;
+  pointer-events: none;
+}
+
+.duck {
+  left: 62.06897%;
+  top: 54.22857%;
+  width: 35.92881%;
+  transform-origin: 54% 87%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-surface { display: none; }
+}

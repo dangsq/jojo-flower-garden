@@ -21,11 +21,22 @@ N_WORKS = int(os.environ.get("N_WORKS", "10000"))
 PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "100"))
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(ROOT, "static")
+HOME_ART = {
+    "art/home/riverbank.webp": "image/webp",
+    "art/home/duck.webp": "image/webp",
+    "art/home/calla.webp": "image/webp",
+    "art/home/pinwheel.webp": "image/webp",
+    "art/home/pinwheel-far.webp": "image/webp",
+    "art/home/wheel-hubs.webp": "image/webp",
+    "art/home/water-mask.png": "image/png",
+}
 STATIC_ROUTES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/square": ("square.html", "text/html; charset=utf-8"),
     "/static/app.js": ("app.js", "application/javascript; charset=utf-8"),
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/static/home-water.css": ("home-water.css", "text/css; charset=utf-8"),
+    "/static/home-water.js": ("home-water.js", "application/javascript; charset=utf-8"),
     "/static/clay3d.html": ("clay3d.html", "text/html; charset=utf-8"),
     "/static/clay3d.js": ("clay3d.js", "application/javascript; charset=utf-8"),
     "/static/clay3d.css": ("clay3d.css", "text/css; charset=utf-8"),
@@ -34,10 +45,7 @@ STATIC_ROUTES = {
     "/static/art/clay-meadow.jpg": ("art/clay-meadow.jpg", "image/jpeg"),
     "/static/art/poppy-studio.jpg": ("art/poppy-studio.jpg", "image/jpeg"),
     "/static/art/paper-grain.png": ("art/paper-grain.png", "image/png"),
-    "/static/art/home/riverbank.webp": ("art/home/riverbank.webp", "image/webp"),
-    "/static/art/home/duck.webp": ("art/home/duck.webp", "image/webp"),
-    "/static/art/home/calla.webp": ("art/home/calla.webp", "image/webp"),
-    "/static/art/home/pinwheel.webp": ("art/home/pinwheel.webp", "image/webp"),
+    **{f"/static/{asset}": (asset, mime) for asset, mime in HOME_ART.items()},
     "/static/vendor/three.module.min.js": ("vendor/three.module.min.js", "application/javascript; charset=utf-8"),
     "/static/clay3d-screenshot.png": ("../clay3d-screenshot.png", "image/png"),
 }

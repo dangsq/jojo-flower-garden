@@ -5,18 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b7c8f4">
   <title>捏捏花园</title>
-  <link rel="stylesheet" href="./static/style.css?v=riverbank-1">
+  <link rel="stylesheet" href="./static/style.css?v=stream-2">
+  <link rel="stylesheet" href="./static/home-water.css">
+  <script defer src="./static/home-water.js"></script>
 </head>
 <body class="garden-home">
   <main class="phone cover" aria-labelledby="garden-name">
     <h1 id="garden-name" class="visually-hidden">捏捏花园</h1>
     <div class="garden-scene">
       <div class="scene-art" aria-hidden="true">
-        <img class="riverbank" src="./static/art/home/riverbank.webp" width="899" height="1750" fetchpriority="high" alt="">
-        <div class="water-light moving-layer"></div>
-        <img class="scene-part pinwheel moving-layer" src="./static/art/home/pinwheel.webp" width="177" height="146" alt="">
-        <img class="scene-part duck moving-layer" src="./static/art/home/duck.webp" width="323" height="240" alt="">
-        <img class="scene-part calla moving-layer" src="./static/art/home/calla.webp" width="332" height="565" alt="">
+        <img class="riverbank" src="./static/art/home/riverbank.webp?v=2" width="899" height="1750" fetchpriority="high" alt="">
+        <canvas class="stream-surface" aria-hidden="true"></canvas>
+        <img class="scene-part pinwheel far-wheel" src="./static/art/home/pinwheel-far.webp" width="121" height="129" alt="">
+        <img class="scene-part pinwheel" src="./static/art/home/pinwheel.webp?v=2" width="177" height="146" alt="">
+        <img class="scene-part wheel-hubs" src="./static/art/home/wheel-hubs.webp" width="129" height="116" alt="">
+        <img class="scene-part duck" src="./static/art/home/duck.webp?v=2" width="323" height="240" alt="">
+        <img class="scene-part calla" src="./static/art/home/calla.webp" width="332" height="565" alt="">
       </div>
       <nav class="entrances" aria-label="花园入口">
         <a class="entrance primary" href="./static/clay3d.html">
@@ -31,40 +35,8 @@
         </a>
       </nav>
     </div>
-    <button class="motion-toggle" type="button" id="motionToggle" aria-label="暂停动效" title="暂停动效" hidden>
-      <span aria-hidden="true"></span>
-    </button>
   </main>
   <script>
-    const cover = document.querySelector(".cover");
-    const motionToggle = document.getElementById("motionToggle");
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let ready = false;
-    let paused = false;
-    try { paused = sessionStorage.getItem("clay-garden.pause-motion") === "true"; } catch {}
-
-    function updateMotion() {
-      const available = ready && !motionPreference.matches;
-      cover.dataset.playing = String(available && !paused && !document.hidden);
-      motionToggle.hidden = !available;
-      const label = paused ? "播放动效" : "暂停动效";
-      motionToggle.dataset.paused = String(paused);
-      motionToggle.setAttribute("aria-label", label);
-      motionToggle.title = label;
-    }
-
-    motionToggle.addEventListener("click", () => {
-      paused = !paused;
-      try { sessionStorage.setItem("clay-garden.pause-motion", String(paused)); } catch {}
-      updateMotion();
-    });
-    motionPreference.addEventListener("change", updateMotion);
-    document.addEventListener("visibilitychange", updateMotion);
-    window.addEventListener("pageshow", updateMotion);
-    Promise.all([...document.querySelectorAll(".scene-art img")].map(img => img.decode()))
-      .then(() => { ready = true; updateMotion(); })
-      .catch(() => { /* The entry links also work when artwork cannot load. */ });
-
     window.addEventListener("pageshow", () => {
       const label = document.getElementById("studioEntryLabel");
       try {

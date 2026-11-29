@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
-from server import STORE
+from server import HOME_ART, STORE
 
 
 ROOT = Path(__file__).resolve().parent
@@ -21,11 +21,10 @@ ASSETS = (
     "specimen.js",
     "studio.css",
     "style.css",
+    "home-water.css",
+    "home-water.js",
     "art/clay-meadow.jpg",
-    "art/home/riverbank.webp",
-    "art/home/duck.webp",
-    "art/home/calla.webp",
-    "art/home/pinwheel.webp",
+    *HOME_ART,
     "vendor/three.LICENSE.txt",
     "vendor/three.module.min.js",
 )
