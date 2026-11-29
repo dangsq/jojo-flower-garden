@@ -18,6 +18,8 @@ ASSETS = (
     "app.js",
     "clay3d.html",
     "clay3d.js",
+    "clay-volume.js",
+    "flower-card.js",
     "specimen.js",
     "studio.css",
     "style.css",

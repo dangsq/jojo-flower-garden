@@ -43,11 +43,12 @@
     window.addEventListener("pageshow", () => {
       const label = document.getElementById("studioEntryLabel");
       try {
+        const latest = sessionStorage.getItem("clay-garden.phone-draft.3");
         const current = sessionStorage.getItem("clay-garden.phone-draft.2");
-        const draft = JSON.parse(current ?? sessionStorage.getItem("clay-garden.phone-draft.1"));
+        const draft = JSON.parse(latest ?? current ?? sessionStorage.getItem("clay-garden.phone-draft.1"));
         const valid = Array.isArray(draft?.history) && Number.isInteger(draft.cursor)
           && draft.cursor >= 0 && draft.cursor <= draft.history.length;
-        const edited = valid && (current !== null ? draft.hasClay === true
+        const edited = valid && (latest !== null || current !== null ? draft.hasClay === true
           : draft.history.length > 0 || Boolean(draft.flowerName?.trim()));
         label.textContent = edited ? "继续捏这朵花" : "捏一朵花";
       } catch {

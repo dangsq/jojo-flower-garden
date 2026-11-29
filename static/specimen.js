@@ -16,40 +16,63 @@ const skies = [
 ];
 const labels = { calla: "卷瓣花", knot: "彩环花", puff: "泡泡花" };
 
-const grainSize = 128;
-const grainData = new Uint8Array(grainSize*grainSize);
-const flecks = new Uint8Array(grainSize*grainSize*4);
-let noiseSeed = 309;
-for (let i=0; i<grainData.length; i++) {
-  noiseSeed = (Math.imul(noiseSeed,1664525)+1013904223) >>> 0;
-  const noise = (noiseSeed >>> 24)/255;
-  const x = i % grainSize, y = Math.floor(i/grainSize);
-  const ridges = Math.cos(tau*(7*x/grainSize + .9*Math.sin(tau*y/grainSize)));
-  grainData[i] = 110 + noise*72 + ridges*16;
-  // A few darker clay grains catch the light against an otherwise even surface.
-  const pigment = noise < .038 ? 205 : 240 + 12*noise + 3*ridges;
-  flecks.set([pigment,pigment,pigment,255],i*4);
+// Object-space grain stays seamless on freshly remeshed clay, including meshes
+// without UV coordinates. The two scales describe soft kneading and fine pores.
+const claySurface = `
+varying vec3 vClayPosition;
+float clayHash(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
 }
-const grain = new THREE.DataTexture(grainData,grainSize,grainSize,THREE.RedFormat);
-grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
-grain.magFilter = THREE.LinearFilter;
-grain.minFilter = THREE.LinearMipmapLinearFilter;
-grain.generateMipmaps = true;
-grain.repeat.set(2,2);
-grain.needsUpdate = true;
-const clayPigment = new THREE.DataTexture(flecks, grainSize, grainSize);
-clayPigment.wrapS = clayPigment.wrapT = THREE.RepeatWrapping;
-clayPigment.magFilter = THREE.LinearFilter;
-clayPigment.minFilter = THREE.LinearMipmapLinearFilter;
-clayPigment.generateMipmaps = true;
-clayPigment.repeat.set(2,2);
-clayPigment.needsUpdate = true;
+float clayNoise(vec3 p) {
+  vec3 cell = floor(p);
+  vec3 local = fract(p);
+  vec3 blend = local * local * local * (local * (local * 6.0 - 15.0) + 10.0);
+  return mix(
+    mix(mix(clayHash(cell), clayHash(cell + vec3(1, 0, 0)), blend.x),
+        mix(clayHash(cell + vec3(0, 1, 0)), clayHash(cell + vec3(1, 1, 0)), blend.x), blend.y),
+    mix(mix(clayHash(cell + vec3(0, 0, 1)), clayHash(cell + vec3(1, 0, 1)), blend.x),
+        mix(clayHash(cell + vec3(0, 1, 1)), clayHash(cell + vec3(1, 1, 1)), blend.x), blend.y), blend.z);
+}
+`;
 
 export function clay(color, extras = {}) {
-  return new THREE.MeshPhysicalMaterial({
-    color, roughness: .54, metalness: 0, clearcoat: .12, clearcoatRoughness: .45,
-    map: clayPigment, bumpMap: grain, bumpScale: .009, ...extras,
+  const material = new THREE.MeshPhysicalMaterial({
+    color, roughness: .71, metalness: 0, clearcoat: 0,
+    ior: 1.44, specularIntensity: .48, envMapIntensity: .48,
+    sheen: .035, sheenColor: new THREE.Color("#ffe8d5"), sheenRoughness: .9,
+    ...extras,
   });
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vClayPosition;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvClayPosition = position * vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\n" + claySurface)
+      .replace("#include <roughnessmap_fragment>", `
+        #include <roughnessmap_fragment>
+        float kneading = clayNoise(vClayPosition * 19.0);
+        float poreSize = length(fwidth(vClayPosition)) * 150.0;
+        float poreVisibility = 1.0 - smoothstep(.3, 1.4, poreSize);
+        float pores = clayNoise(vClayPosition * 150.0);
+        roughnessFactor = clamp(roughnessFactor + (kneading - .5) * .085, .58, .95);
+        diffuseColor.rgb *= .975 + .035 * kneading;
+      `)
+      .replace("#include <normal_fragment_maps>", `
+        #include <normal_fragment_maps>
+        float clayHeight = kneading * .0012 + pores * .00065 * poreVisibility;
+        vec3 clayDx = dFdx(-vViewPosition);
+        vec3 clayDy = dFdy(-vViewPosition);
+        vec3 clayAcross = cross(clayDy, normal);
+        vec3 clayAlong = cross(normal, clayDx);
+        float clayArea = dot(clayDx, clayAcross);
+        vec3 clayGradient = sign(clayArea) * (dFdx(clayHeight) * clayAcross + dFdy(clayHeight) * clayAlong);
+        normal = normalize(abs(clayArea) * normal - clayGradient);
+      `);
+  };
+  material.customProgramCacheKey = () => "soft-clay-grain-v3";
+  return material;
 }
 
 export function lump(parent, color, pos, radii, tilt = 0) {
@@ -269,6 +292,33 @@ export function lightGarden(scene, shadows = false) {
   const fill = new THREE.DirectionalLight(0xe0f4ff, .48);
   fill.position.set(2,1,4);
   scene.add(fill);
+}
+
+// The sculpting table uses a broad window key and quiet fill. Shadows retain
+// the contact between adjacent lumps without a bright plastic rim.
+export function clayStudioLighting(scene, shadows = true) {
+  scene.environment = reflections;
+  scene.add(new THREE.HemisphereLight(0xfff5e7, 0xc0b2b3, .92));
+  const window = new THREE.DirectionalLight(0xffedd7, 1.90);
+  window.position.set(-3.5, 5, 5);
+  scene.add(window);
+  // Only this smaller part of the illumination is occluded. It keeps distant
+  // cast shadows light while the nearly overhead direction anchors the clay.
+  const contact = new THREE.DirectionalLight(0xffedd7, .75);
+  contact.position.set(-2.5, 8, 3.5);
+  contact.castShadow = shadows;
+  contact.shadow.mapSize.set(512, 512);
+  Object.assign(contact.shadow.camera, {left:-2.8, right:2.8, top:3.6, bottom:-1.7, near:.1, far:18});
+  contact.shadow.normalBias = .006;
+  contact.shadow.bias = -.00008;
+  contact.shadow.radius = 5;
+  scene.add(contact);
+  const fill = new THREE.DirectionalLight(0xe5edf9, .62);
+  fill.position.set(4, 1.8, 3);
+  scene.add(fill);
+  const bounce = new THREE.DirectionalLight(0xffd9bd, .40);
+  bounce.position.set(1, 4, -4);
+  scene.add(bounce);
 }
 
 function typeFor(work) { return ["calla","knot","puff"][(work.id-1)%3]; }
