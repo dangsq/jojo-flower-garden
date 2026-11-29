@@ -22,7 +22,10 @@ ASSETS = (
     "studio.css",
     "style.css",
     "art/clay-meadow.jpg",
-    "art/poppy-studio.jpg",
+    "art/home/riverbank.webp",
+    "art/home/duck.webp",
+    "art/home/calla.webp",
+    "art/home/pinwheel.webp",
     "vendor/three.LICENSE.txt",
     "vendor/three.module.min.js",
 )
@@ -49,8 +52,6 @@ def api_base():
 def build(destination, backend):
     home = (STATIC / "index.html").read_text(encoding="utf-8")
     home = home.replace('href="./square"', 'href="./square.html"')
-    if not backend:
-        home = home.replace("给喜欢的花投票", "浏览示例花作")
     (destination / "index.html").write_text(home, encoding="utf-8")
 
     square = (STATIC / "square.html").read_text(encoding="utf-8")

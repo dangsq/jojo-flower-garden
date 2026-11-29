@@ -34,6 +34,10 @@ STATIC_ROUTES = {
     "/static/art/clay-meadow.jpg": ("art/clay-meadow.jpg", "image/jpeg"),
     "/static/art/poppy-studio.jpg": ("art/poppy-studio.jpg", "image/jpeg"),
     "/static/art/paper-grain.png": ("art/paper-grain.png", "image/png"),
+    "/static/art/home/riverbank.webp": ("art/home/riverbank.webp", "image/webp"),
+    "/static/art/home/duck.webp": ("art/home/duck.webp", "image/webp"),
+    "/static/art/home/calla.webp": ("art/home/calla.webp", "image/webp"),
+    "/static/art/home/pinwheel.webp": ("art/home/pinwheel.webp", "image/webp"),
     "/static/vendor/three.module.min.js": ("vendor/three.module.min.js", "application/javascript; charset=utf-8"),
     "/static/clay3d-screenshot.png": ("../clay3d-screenshot.png", "image/png"),
 }
