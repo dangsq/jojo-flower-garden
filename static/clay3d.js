@@ -8,16 +8,72 @@ import {
 
 import { ClayVolume } from "./clay-volume.js";
 import { renderFlowerCard } from "./flower-card.js";
+import { cloudEnabled, ensureGardenSession, publishWork } from "./garden-cloud.js";
 
 const byId = (id) => document.getElementById(id);
 const stage = byId("stage");
 const tip = byId("stageTip");
+const saveLabel = cloudEnabled ? "完成并发布" : "预览花卡";
+byId("save").querySelector("span").textContent = saveLabel;
 const shapeNames = {
-  free: "我的泥花",
+  free: "自由泥花",
   calla: "卷瓣花",
   knot: "彩环花",
   puff: "泡泡花",
 };
+// Compose a fresh name from words, rather than choosing a prewritten title.
+const nameMoods = [
+  "轻轻", "软软", "甜甜", "暖暖", "慢慢", "小小", "绵绵", "弯弯",
+  "圆圆", "浅浅", "悠悠", "清清", "柔柔", "悄悄", "晶莹", "明亮",
+  "蓬松", "温柔", "微甜", "轻盈", "安静", "闪亮", "透明", "香甜",
+  "澄澈", "斑斓", "朦胧", "细软", "莹润", "晴朗", "玲珑", "绚丽",
+  "轻快", "清新", "自在", "暖心", "柔和", "灵动", "天真", "微光",
+];
+const nameScenes = [
+  "薄荷", "云朵", "月光", "星星", "晚风", "晨露", "春雨", "晴空",
+  "桃花", "樱花", "海棠", "桂花", "茉莉", "铃兰", "青叶", "竹影",
+  "溪水", "涟漪", "山谷", "小岛", "森林", "原野", "草地", "花园",
+  "雪花", "白云", "银河", "星河", "霞光", "朝阳", "落日", "夏夜",
+  "秋叶", "冬雪", "海风", "潮汐", "雨声", "萤火", "蝴蝶", "飞鸟",
+  "草莓", "蜜桃", "青柠", "奶糖", "杏子", "葡萄", "柚子", "蜂蜜",
+];
+const nameKeepsakes = [
+  "小梦", "来信", "心愿", "小诗", "童话", "花语", "问候", "约定",
+  "铃铛", "舞步", "拥抱", "微笑", "回声", "呢喃", "歌谣", "序曲",
+  "圆舞曲", "小夜曲", "秘密", "时光", "旅行", "奇遇", "礼物", "花束",
+  "风铃", "画册", "口袋", "摇篮", "梦乡", "纸船", "灯火", "小调",
+];
+let lastFlowerName = "";
+try { lastFlowerName = sessionStorage.getItem("clay-garden.last-flower-name") || ""; } catch { /* Names also work without browser storage. */ }
+function rememberFlowerName(name) {
+  lastFlowerName = name.trim();
+  try { sessionStorage.setItem("clay-garden.last-flower-name", lastFlowerName); } catch { /* Keep the current name in memory. */ }
+}
+function createFlowerName() {
+  const words = new Uint32Array(4);
+  const randomize = () => {
+    if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(words);
+    else for (let i = 0; i < words.length; i++) words[i] = Math.floor(Math.random() * 0x100000000);
+  };
+  randomize();
+  const mood = nameMoods[words[0] % nameMoods.length];
+  const scene = nameScenes[words[1] % nameScenes.length];
+  let ending = words[2] % nameKeepsakes.length;
+  const pattern = words[3] % 3;
+  const compose = () => pattern === 0
+    ? mood + scene + nameKeepsakes[ending]
+    : pattern === 1
+      ? scene + "里的" + mood + nameKeepsakes[ending]
+      : mood + "的" + scene + nameKeepsakes[ending];
+  let name = compose();
+  // Even an identical random draw cannot repeat the preceding flower's name.
+  if (name === lastFlowerName) {
+    ending = (ending + 1) % nameKeepsakes.length;
+    name = compose();
+  }
+  rememberFlowerName(name);
+  return name;
+}
 const defaultInks = ["#86bfe5", "#f785bb", "#9468d6", "#ffad57"];
 const roundPetals = Array.from({ length: 6 }, (_, i) => ({
   a: i * 60 + (i % 2) * 4,
@@ -357,12 +413,13 @@ function startStudio(renderer) {
       for (const p of cmd.points) volume.paint(p, cmd.radius, cmd.ink);
     }
   }
-  function persist() {
-    if (restoring) return;
-    try {
-      sessionStorage.setItem(
-        storageKey,
-        JSON.stringify({
+  function ensureWorkName() {
+    if (!hasClay() || flowerName.trim()) return false;
+    renameFlower(createFlowerName());
+    return true;
+  }
+  function draftSnapshot() {
+    return {
           version: 3,
           baseField,
           baseName,
@@ -377,8 +434,12 @@ function startStudio(renderer) {
           mode,
           sculpt,
           hasClay: hasClay(),
-        }),
-      );
+    };
+  }
+  function persist() {
+    if (restoring) return;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(draftSnapshot()));
     } catch {
       showTip("当前作品保留在此页，保存花卡可留存", 4000);
     }
@@ -409,6 +470,7 @@ function startStudio(renderer) {
     history.push(command);
     cursor++;
     remesh();
+    ensureWorkName();
     sync();
     persist();
   }
@@ -1045,7 +1107,8 @@ function startStudio(renderer) {
     b.addEventListener("click", () => {
       interruptInput();
       const kind = b.dataset.shape;
-      if (kind !== shape || (kind === "free" && hasClay())) {
+      if (kind !== shape || hasClay()) {
+        if (flowerName.trim()) rememberFlowerName(flowerName);
         commit({ type: "shape", kind });
         mode = kind === "free" ? "draw" : "sculpt";
         zoom = 1;
@@ -1062,6 +1125,7 @@ function startStudio(renderer) {
     interruptInput();
     cursor += offset;
     rebuild();
+    ensureWorkName();
     persist();
     showTip(offset < 0 ? "已撤销，可以继续捏" : "已重做");
   }
@@ -1152,7 +1216,8 @@ function startStudio(renderer) {
     clearTimeout(captionTimer);
     captionTimer = 0;
     if (!cardArtwork) return;
-    const title = flowerName.trim() || shapeNames[shape],
+    if (ensureWorkName()) persist();
+    const title = flowerName.trim(),
       postcard = renderFlowerCard({
         artworkCanvas: cardArtwork,
         title,
@@ -1166,7 +1231,10 @@ function startStudio(renderer) {
       "捏捏花园-" + title.replace(/[\\/:*?"<>|]/g, "－") + ".png";
   }
   function renameFlower(name) {
+    // An empty input is an unfinished edit, not a replacement for a real name.
+    if (!name.trim()) return;
     flowerName = name;
+    rememberFlowerName(name);
     let i = cursor - 1;
     while (i >= 0 && history[i].type !== "shape") i--;
     if (i < 0) baseName = name;
@@ -1187,25 +1255,110 @@ function startStudio(renderer) {
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
     try {
+      if (ensureWorkName()) persist();
       cardArtwork = renderCardArtwork();
       nameInput.value = flowerName;
-      nameInput.placeholder = shapeNames[shape];
+      nameInput.placeholder = "给这朵花起个名字";
       printCaption();
       byId("downloadStatus").textContent = "";
+      resetPublishState();
       cardDialog.showModal();
     } catch (error) {
       console.error(error);
       showTip("花卡生成失败，请再试一次");
     } finally {
       button.removeAttribute("aria-busy");
-      button.querySelector("span").textContent = "预览花卡";
+      button.querySelector("span").textContent = saveLabel;
     }
   });
   nameInput.addEventListener("input", () => {
     renameFlower(nameInput.value.slice(0, 32));
+    resetPublishState();
     persist();
     clearTimeout(captionTimer);
     captionTimer = setTimeout(printCaption, 170);
+  });
+  nameInput.addEventListener("blur", () => {
+    if (!nameInput.value.trim()) nameInput.value = flowerName;
+  });
+  let publishing = false;
+  const publishCacheKey = "clay-garden.publish-request.1";
+  byId("publishPanel").hidden = !cloudEnabled;
+  function resetPublishState() {
+    if (!cloudEnabled || publishing) return;
+    byId("publishFlower").disabled = false;
+    byId("publishFlower").textContent = "发布到花园广场";
+    byId("publishStatus").textContent = "";
+    byId("publishedLink").hidden = true;
+  }
+  async function publicationRequest(model) {
+    // Only the artwork, its name and chosen view define a new publication.
+    const content = JSON.stringify({
+      baseField: model.baseField, baseName: model.baseName,
+      history: model.history.slice(0, model.cursor), flowerName: model.flowerName,
+      yaw: model.yaw, pitch: model.pitch, zoom: model.zoom,
+    });
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content));
+    const fingerprint = [...new Uint8Array(bytes)].map(n => n.toString(16).padStart(2, "0")).join("");
+    let previous;
+    try { previous = JSON.parse(sessionStorage.getItem(publishCacheKey)); } catch { /* An older request can be discarded. */ }
+    if (previous?.fingerprint === fingerprint && typeof previous.clientRequestId === "string") return previous;
+    const next = { fingerprint, clientRequestId: crypto.randomUUID() };
+    try { sessionStorage.setItem(publishCacheKey, JSON.stringify(next)); } catch { /* This dialog still keeps the request for retries. */ }
+    return next;
+  }
+  let lastPublishRequest = null;
+  byId("publishFlower").addEventListener("click", async () => {
+    if (!cloudEnabled || publishing || !hasClay()) return;
+    publishing = true;
+    const button = byId("publishFlower");
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "正在发布…";
+    nameInput.disabled = true;
+    byId("close").disabled = true;
+    byId("publishStatus").textContent = "正在把这朵花送到广场…";
+    byId("publishedLink").hidden = true;
+    try {
+      nameInput.value = flowerName;
+      if (captionTimer) printCaption();
+      await ensureGardenSession();
+      const model = draftSnapshot();
+      const request = await publicationRequest(model);
+      if (lastPublishRequest?.fingerprint !== request.fingerprint) lastPublishRequest = request;
+      const thumbnail = document.createElement("canvas");
+      thumbnail.width = 640;
+      thumbnail.height = Math.round(640 * cardArtwork.height / cardArtwork.width);
+      const context = thumbnail.getContext("2d");
+      context.fillStyle = "#eeebf1";
+      context.fillRect(0, 0, thumbnail.width, thumbnail.height);
+      context.drawImage(cardArtwork, 0, 0, thumbnail.width, thumbnail.height);
+      const {work} = await publishWork({
+        name: flowerName.trim(),
+        previewDataUrl: thumbnail.toDataURL("image/png"), model,
+        clientRequestId: lastPublishRequest.clientRequestId,
+      });
+      const pending = work.status === "pending";
+      button.textContent = pending ? "已提交审核" : "已发布到广场";
+      byId("publishStatus").textContent = pending
+        ? "花已保存，审核通过后会出现在广场。"
+        : "你的花已经在广场了，大家可以为它投票。";
+      const link = byId("publishedLink");
+      link.href = "../square.html?view=mine&work=" + encodeURIComponent(work.id);
+      link.hidden = false;
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "重试发布";
+      byId("publishStatus").textContent = error?.message || "发布没有完成，作品仍在这里，可以重试。";
+    } finally {
+      publishing = false;
+      button.removeAttribute("aria-busy");
+      nameInput.disabled = false;
+      byId("close").disabled = false;
+    }
+  });
+  cardDialog.addEventListener("cancel", (event) => {
+    if (publishing) event.preventDefault();
   });
   byId("close").addEventListener("click", () => cardDialog.close());
   byId("download").addEventListener("click", () => {
@@ -1270,7 +1423,10 @@ function startStudio(renderer) {
   initializing = false;
   sync();
   resize();
-  if (hasClay()) persist();
+  if (hasClay()) {
+    ensureWorkName();
+    persist();
+  }
   requestAnimationFrame(() => requestAnimationFrame(shapeSamples));
   new ResizeObserver(resize).observe(stage);
 }

@@ -1,0 +1,25 @@
+{
+  "environment": "jojos-garden-soil-v1-d1af581b3f4",
+  "works": [
+    {
+      "id": "cce1cc59-ad9a-40ae-8575-28621799c4ba",
+      "name": "奶油小云"
+    },
+    {
+      "id": "3b1c0316-0969-4e6c-a3ac-b589125b9d4a",
+      "name": "薄荷海风"
+    },
+    {
+      "id": "c6b9275e-fee9-4121-a03a-eb49d1ea8010",
+      "name": "草莓抱抱"
+    },
+    {
+      "id": "7f3f2f32-4288-4a94-ad04-98b1d5371b93",
+      "name": "落日小花"
+    },
+    {
+      "id": "1f7835f6-2d2f-4ef1-8099-302ceb6d84d3",
+      "name": "紫色晚安"
+    }
+  ]
+}

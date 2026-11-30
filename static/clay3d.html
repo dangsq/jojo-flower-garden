@@ -118,17 +118,23 @@
       <button class="icon-button" id="close" type="button" aria-label="继续捏花" title="继续捏花" autofocus><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
     </div>
     <div class="card-content">
-      <div class="card-proof"><img id="preview" width="1200" height="1800" alt="我的手作花卡"></div>
+      <div class="card-proof"><img id="preview" width="1200" height="1800" alt="手作花卡"></div>
       <label class="card-field" for="cardName">
         <span>花名</span>
-        <input type="text" id="cardName" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="我的泥花">
+        <input type="text" id="cardName" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="给这朵花起个名字">
         <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4.4 12.3 8.4-8.4a1.6 1.6 0 0 1 2.3 0l1 1a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-4.4 1.1 1.1-4.4Zm6.7-6.7 3.3 3.3"/></svg>
       </label>
     </div>
     <div class="card-footer">
+      <section class="publish-panel" id="publishPanel" aria-label="发布作品" hidden>
+        <button class="publish-flower" id="publishFlower" type="button">发布到花园广场</button>
+        <p class="publish-note" id="publishNote">让大家看见你的花。请分享适合所有人欣赏的作品。</p>
+        <p class="publish-status" id="publishStatus" role="status" aria-live="polite"></p>
+        <a class="published-link" id="publishedLink" href="../square.html?view=mine" hidden>去看看我的花 →</a>
+      </section>
       <p class="card-note" id="downloadStatus" role="status"></p>
       <div class="card-actions">
-        <a id="download" class="save-png" download="我的泥花作品卡.png"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-save"/></svg>保存图片</a>
+        <a id="download" class="save-png" download="手作花卡.png"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-save"/></svg>保存图片</a>
         <button id="print" class="print-card" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print"/></svg>打印花卡</button>
       </div>
     </div>

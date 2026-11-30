@@ -22,13 +22,25 @@
       <nav class="banner-nav" aria-label="花园导航">
         <a class="back" href="./" aria-label="返回花园首页"><svg class="plaza-icon" aria-hidden="true"><use href="#i-back"/></svg></a>
         <h1>花园广场</h1>
-        <a class="to-studio" href="./static/clay3d.html"><svg class="plaza-icon" aria-hidden="true"><use href="#i-sprout"/></svg>去捏花</a>
+        <a class="to-studio" href="./static/clay3d.html"><svg class="plaza-icon" aria-hidden="true"><use href="#i-sprout"/></svg><span id="studioLinkLabel">去捏花</span></a>
       </nav>
       <div class="plaza-banner">
         <img class="banner-art" src="./static/art/clay-meadow.jpg" fetchpriority="high" alt="">
       </div>
     </header>
     <section id="gallery" aria-label="广场作品">
+      <nav class="garden-tabs" id="cloudTabs" aria-label="浏览作品" hidden>
+        <button type="button" data-scope="public" aria-pressed="true">花园广场</button>
+        <button type="button" data-scope="mine" aria-pressed="false">我的花</button>
+      </nav>
+      <div class="garden-filters" id="cloudFilters" hidden>
+        <div class="garden-sort" role="group" aria-label="作品排序">
+          <button type="button" data-sort="new" aria-pressed="true">最新</button>
+          <button type="button" data-sort="popular" aria-pressed="false">人气</button>
+        </div>
+        <p class="scope-note" id="scopeNote" hidden>你在这个浏览器发布的花</p>
+        <button class="gallery-refresh" id="cloudRefresh" type="button">刷新</button>
+      </div>
       <div class="gallery-bar">
         <p id="results" role="status">正在加载作品…</p>
         <small id="browseOnly" hidden>示例作品 · 仅供浏览</small>
@@ -48,6 +60,7 @@
       <div class="gallery-state" id="galleryState" hidden>
         <p id="stateMessage" role="status"></p>
         <button id="retry" type="button" hidden>重新加载</button>
+        <a class="empty-studio" id="emptyStudio" href="./static/clay3d.html" hidden>去捏一朵花 →</a>
       </div>
       <div id="works" class="works" aria-busy="true"></div>
       <form id="pagination" class="pagination" hidden>
@@ -60,6 +73,7 @@
   <dialog id="detail" class="flower-dialog" aria-labelledby="workName" aria-describedby="workMeta">
     <div class="detail-figure">
       <button id="closeDetail" class="close" type="button" aria-label="关闭作品详情" autofocus><svg class="plaza-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <img class="detail-photo" id="detailPhoto" alt="" hidden>
       <canvas id="detailArt" width="800" height="710" aria-hidden="true"></canvas>
     </div>
     <div class="detail-copy">
@@ -69,7 +83,48 @@
       </div>
       <button id="vote" type="button"><svg class="plaza-icon heart" aria-hidden="true"><use href="#i-heart"/></svg><span id="voteLabel">投一票</span></button>
       <p id="voteMessage" role="status"></p>
+      <div class="work-owner-actions" id="ownerActions" hidden>
+        <button id="saveWorkCard" type="button">保存花卡</button>
+        <button id="editWork" type="button">继续捏这朵花</button>
+        <button id="removeWork" type="button">从广场撤回</button>
+      </div>
+      <button class="report-work" id="reportWork" type="button" hidden>举报不合适的内容</button>
     </div>
+  </dialog>
+  <dialog class="saved-card-dialog" id="savedCardDialog" aria-labelledby="savedCardTitle" aria-describedby="savedCardDescription">
+    <header class="saved-card-header">
+      <div><p class="saved-card-eyebrow">留住这一次绽放</p><h2 id="savedCardTitle">我的花卡</h2></div>
+      <button id="closeSavedCard" class="saved-card-close" type="button" aria-label="关闭花卡" autofocus><svg class="plaza-icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="saved-card-stage">
+      <div id="savedCardLoading" class="saved-card-loading" aria-hidden="true"><span></span></div>
+      <img id="savedCardImage" width="1200" height="1800" alt="" hidden>
+    </div>
+    <footer class="saved-card-footer">
+      <p id="savedCardDescription">一张属于你的手作花卡 · 可打印为 10 × 15 cm</p>
+      <p id="savedCardStatus" class="saved-card-status" role="status" aria-live="polite"></p>
+      <button id="savedCardRetry" class="saved-card-retry" type="button" hidden>重新生成花卡</button>
+      <div class="saved-card-actions"><button id="saveCardFile" type="button" disabled>保存图片</button><button id="printSavedCard" type="button" disabled>打印花卡</button></div>
+    </footer>
+  </dialog>
+  <div id="galleryPrintSheet" hidden aria-hidden="true"><img id="galleryPrintImage" width="1200" height="1800" alt="手作花卡"></div>
+  <dialog class="garden-confirm" id="confirmRemove" aria-labelledby="removeTitle">
+    <form method="dialog">
+      <h2 id="removeTitle">从广场撤回这朵花？</h2>
+      <p>撤回后，大家将无法再查看或投票。这朵花仍会留在“我的花”里。</p>
+      <p class="action-error" id="removeError" role="status"></p>
+      <div class="confirm-actions"><button value="cancel" autofocus>先留着</button><button id="confirmRemoveButton" type="button" class="confirm-primary">确认撤回</button></div>
+    </form>
+  </dialog>
+  <dialog class="garden-confirm" id="reportDialog" aria-labelledby="reportTitle">
+    <form method="dialog">
+      <h2 id="reportTitle">告诉我们哪里不合适</h2>
+      <p>举报会交给花园管理员处理。</p>
+      <label for="reportReason" class="visually-hidden">举报原因</label>
+      <select id="reportReason"><option value="inappropriate">不适合小朋友的内容</option><option value="abuse">辱骂、歧视或恶意内容</option><option value="spam">广告、刷屏或重复发布</option><option value="other">其他不合适的内容</option></select>
+      <p class="action-error" id="reportError" role="status"></p>
+      <div class="confirm-actions"><button value="cancel" autofocus>取消</button><button id="submitReport" type="button" class="confirm-primary">提交举报</button></div>
+    </form>
   </dialog>
   <div id="notice" class="notice" role="status"></div>
 </body>

@@ -221,3 +221,20 @@ body[data-empty="true"] .start-note { display: none; }
   .empty-prompt { top: 23%; }
   .empty-prompt h2 { font-size: 1.2rem; }
 }
+
+/* A single publication action, with local keepsakes kept within reach. */
+.publish-panel { margin-bottom: 12px; }
+.publish-flower { display: block; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; color: #fffaf3; background: var(--grape); font: 650 .95rem/1.4 var(--sans); }
+.publish-flower:disabled { opacity: .78; }
+.publish-note, .publish-status { margin-top: 7px; color: var(--quiet); font-size: .75rem; line-height: 1.5; }
+.publish-status:empty { display: none; }
+.published-link { display: inline-flex; align-items: center; min-height: 38px; color: var(--grape); font-size: .875rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.card-dialog:has(.publish-panel:not([hidden])) .save-png { color: var(--grape); background: var(--accent-soft); }
+.card-dialog:has(.publish-panel:not([hidden])) .print-card { color: var(--grape); background: transparent; border: 1px solid var(--line); }
+.card-dialog:has(.publish-panel:not([hidden])) .card-proof img { width: min(100%,27dvh,230px); }
+@media (max-height: 640px) {
+  .card-dialog:has(.publish-panel:not([hidden])) .card-proof img { max-height: 25dvh; width: auto; max-width: 100%; }
+  .publish-panel { margin-bottom: 7px; }
+  .publish-note { display: none; }
+  .publish-flower { min-height: 44px; }
+}

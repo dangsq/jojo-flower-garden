@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-本地投票/花园原型：1 万作品、100/页、分页 API、投票、SSE 实时推送。
+本地投票/花园原型：5 件初始作品、分页 API、投票、SSE 实时推送。
 只用 Python 标准库，方便在本机直接跑。
 """
 import json
@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 PORT = int(os.environ.get("PORT", "8765"))
-N_WORKS = int(os.environ.get("N_WORKS", "10000"))
+N_WORKS = int(os.environ.get("N_WORKS", "5"))
 PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "100"))
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(ROOT, "static")
@@ -38,6 +38,9 @@ STATIC_ROUTES = {
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
     "/static/home-water.css": ("home-water.css", "text/css; charset=utf-8"),
     "/static/home-water.js": ("home-water.js", "application/javascript; charset=utf-8"),
+    "/static/garden-cloud.js": ("garden-cloud.js", "application/javascript; charset=utf-8"),
+    "/static/garden-config.js": ("garden-config.js", "application/javascript; charset=utf-8"),
+    "/static/vendor/cloudbase.esm.js": ("vendor/cloudbase.esm.js", "application/javascript; charset=utf-8"),
     "/static/clay3d.html": ("clay3d.html", "text/html; charset=utf-8"),
     "/static/clay3d.js": ("clay3d.js", "application/javascript; charset=utf-8"),
     "/static/clay-volume.js": ("clay-volume.js", "application/javascript; charset=utf-8"),
@@ -86,7 +89,7 @@ def make_works(n=N_WORKS):
                 {"a": rng.randint(20, 70), "s": rng.randint(10, 18)}
                 for _ in range(rng.randint(1, 2))
             ],
-            "votes": rng.randint(0, 500),
+            "votes": 0,
             "createdAt": 1760000000 + i,
         })
     return works
